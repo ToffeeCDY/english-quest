@@ -1,16 +1,38 @@
-// English Quest multiplayer server. Requires Node.js 20+.
+// English Quest multiplayer server. Requires Node.js 20+ and PostgreSQL.
 "use strict";
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 const PORT=Number(process.env.PORT||3000),HOST=process.env.HOST||"0.0.0.0";
-const DATA=process.env.QUEST_DATA_DIR||path.join(__dirname,"quest-data");
-fs.mkdirSync(DATA,{recursive:true,mode:0o700});
-const DBFILE=path.join(DATA,"database.json");
 let db={users:{},sessions:{},duels:{}};
-if(fs.existsSync(DBFILE))db=JSON.parse(fs.readFileSync(DBFILE,"utf8"));
 const now=()=>Date.now(),id=()=>crypto.randomBytes(18).toString("hex"),hash=s=>crypto.createHash("sha256").update(s).digest("hex");
-function persist(){const tmp=DBFILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(db),{mode:0o600});fs.renameSync(tmp,DBFILE)}
-for(const d of Object.values(db.duels))if(d.status==="active"){d.status="cancelled";d.reason="เซิร์ฟเวอร์เริ่มใหม่";d.ended=now()}
-persist();
+let pool,revision,pending=Promise.resolve(),storageFault=false;
+async function initStorage(){
+ if(!process.env.DATABASE_URL)throw Error("DATABASE_URL is required");
+ const {Pool}=require("pg");
+ const url=new URL(process.env.DATABASE_URL);
+ if(!["postgres:","postgresql:"].includes(url.protocol))throw Error("Invalid database URL");
+ url.searchParams.set("sslmode","verify-full");
+ pool=new Pool({connectionString:url.toString(),max:3,connectionTimeoutMillis:20000,idleTimeoutMillis:30000});
+ pool.on("error",()=>console.error("PostgreSQL idle connection error"));
+ await pool.query("CREATE TABLE IF NOT EXISTS english_quest_state (id integer PRIMARY KEY, revision bigint NOT NULL, state jsonb NOT NULL)");
+ await pool.query("INSERT INTO english_quest_state (id,revision,state) VALUES (1,0,$1::jsonb) ON CONFLICT (id) DO NOTHING",[JSON.stringify(db)]);
+ const result=await pool.query("SELECT revision,state FROM english_quest_state WHERE id=1");
+ if(result.rowCount!==1)throw Error("Database initialization failed");
+ revision=result.rows[0].revision;db=result.rows[0].state;
+ let changed=false;
+ for(const d of Object.values(db.duels))if(d.status==="active"){d.status="cancelled";d.reason="เซิร์ฟเวอร์เริ่มใหม่";d.ended=now();changed=true}
+ for(const [token,s] of Object.entries(db.sessions))if(s.expires<=now()){delete db.sessions[token];changed=true}
+ if(changed){persist();await pending;if(storageFault)throw Error("Database write failed")}
+}
+// Serialize writes and use a revision check to prevent two instances overwriting each other.
+function persist(){
+ const snapshot=JSON.stringify(db);
+ pending=pending.then(async()=>{
+  if(storageFault)return;
+  const r=await pool.query("UPDATE english_quest_state SET state=$1::jsonb, revision=revision+1 WHERE id=1 AND revision=$2::bigint RETURNING revision",[snapshot,revision]);
+  if(r.rowCount!==1)throw Error("Revision conflict");
+  revision=r.rows[0].revision;
+ }).catch(()=>{storageFault=true;console.error("Database write failed or another instance is running. Restart a single instance after checking the database.")});
+}
 const presence=new Map(),limits=new Map();
 const levels=["L0","A1","A2","B1","B2","C1"];
 // prompt, options, correct index. Answers remain on the server.
@@ -84,7 +106,9 @@ function tick(){
  }
  if(changed)persist();
 }
-function send(res,status,obj,headers={}){
+async function send(res,status,obj,headers={}){
+ await pending;
+ if(storageFault){status=503;obj={error:"ฐานข้อมูลขัดข้อง กรุณาติดต่อผู้ดูแล"};headers={}}
  res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...headers});res.end(JSON.stringify(obj));
 }
 function publicUser(u){return {id:u.id,name:u.name,coins:u.coins,streak:u.streak,wins:u.wins,losses:u.losses,title:u.streak>=3?"Undefeated":""}}
@@ -115,6 +139,7 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==="GET"&&(route==="/"||route==="/english-quest.html")){
    const file=path.join(__dirname,"english-quest.html");res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","X-Content-Type-Options":"nosniff"});fs.createReadStream(file).pipe(res);return;
   }
+  if(storageFault)return send(res,503,{error:"ฐานข้อมูลขัดข้อง"});
   if(!route.startsWith("/api/"))return send(res,404,{error:"ไม่พบหน้า"});
   if(req.method!=="GET"&&req.method!=="POST")return send(res,405,{error:"Method not allowed"});
   if(req.method==="POST"){
@@ -173,5 +198,9 @@ const server=http.createServer(async(req,res)=>{
   return send(res,404,{error:"ไม่พบรายการ"});
  }catch(e){if(!res.headersSent)send(res,400,{error:"คำขอไม่ถูกต้อง"});else res.end()}
 });
-setInterval(()=>{try{tick()}catch(e){console.error(e)}},500).unref();
-server.listen(PORT,HOST,()=>console.log("English Quest: http://localhost:"+PORT));
+async function start(){
+ await initStorage();
+ setInterval(()=>{try{if(!storageFault)tick()}catch(e){console.error("Duel timer error")}},500).unref();
+ server.listen(PORT,HOST,()=>console.log("English Quest listening on port "+PORT));
+}
+start().catch(()=>{console.error("Cannot start. Check DATABASE_URL and database access.");process.exitCode=1;if(pool)pool.end().catch(()=>{})});
