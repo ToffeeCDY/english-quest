@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Quest</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#101827;--panel:#192638;--line:#304259;--muted:#aabbd0;--text:#edf5ff;--accent:#5ee2bb;--gold:#ffd080}
+body{margin:0;background:radial-gradient(ellipse at 85% 0%,#223b50 0%,transparent 42%),var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.55}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.shell{max-width:1080px;margin:auto;padding:26px 20px 50px}.brand{display:flex;align-items:center;gap:14px;margin-bottom:24px}.sigil{width:48px;height:48px;display:grid;place-items:center;border:1px solid #6ce6c3;border-radius:14px;background:#203e45;color:var(--accent);font-size:25px;font-weight:800}.brand h1{margin:0;font-size:clamp(25px,5vw,38px);letter-spacing:-1.5px;line-height:1.1}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--accent);text-transform:uppercase}.muted{color:var(--muted);font-size:14px}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.profile{display:grid;gap:14px}.avatar{width:48px;height:48px;border-radius:50%;background:#315367;display:grid;place-items:center;color:var(--accent);font-size:22px;font-weight:800}.person{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}.person strong{font-size:20px}.bar{height:9px;border-radius:20px;background:#0c1725;overflow:hidden}.bar span{display:block;height:100%;background:var(--accent);border-radius:20px;transition:width .2s}.stat{border-top:1px solid var(--line);padding-top:13px}.stat b{font-size:22px;color:var(--gold)}.level{font-size:26px;font-weight:800;color:var(--accent)}.btn{border:1px solid var(--line);border-radius:10px;background:#223348;color:var(--text);padding:10px 14px;font-weight:650}.btn:hover,.option:hover{border-color:var(--accent)}.primary{background:var(--accent);color:#102721;border-color:var(--accent)}.small{font-size:13px;padding:7px 10px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}.tab{flex:1;white-space:nowrap}.tab.active{background:#21443f;border-color:var(--accent);color:var(--accent)}h2,h3,p{margin-top:0}h2{font-size:25px;margin-bottom:6px}h3{margin-bottom:6px}.quest{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;background:#152235}.questhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}.tag{display:inline-block;border-radius:20px;background:#263e50;color:#bde9ff;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}.quest p{margin:5px 0 13px}.question{font-size:clamp(20px,3vw,27px);font-weight:700;line-height:1.4;margin:18px 0;overflow-wrap:anywhere}.option{width:100%;text-align:left;display:flex;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);background:#152235;color:var(--text);border-radius:11px;margin:8px 0}.letter{background:#293b50;border-radius:7px;padding:2px 8px;font-weight:700}.option.right{border-color:var(--accent);background:#193e39}.option.wrong{border-color:#ff8585;background:#422b36}.option:disabled{cursor:default;opacity:1}.feedback{margin-top:15px;padding:13px;border-radius:10px;background:#24374b}.good{color:var(--accent)}.bad{color:#ff9999}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.history{border-bottom:1px solid var(--line);padding:13px 0}.history:last-child{border:0}input{width:100%;border:1px solid var(--line);background:#101c2b;border-radius:9px;padding:10px;color:var(--text)}.note{font-size:12px;color:var(--muted);margin-top:15px}.hidden{display:none!important}dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(400px,90vw);padding:22px}dialog::backdrop{background:#0009}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.shell{padding:16px 12px 35px}.profile{gap:9px}.panel{padding:15px}.brand{margin-bottom:15px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="brand"><div class="sigil" aria-hidden="true">E</div><div><div class="eyebrow">Language adventure</div><h1>English Quest</h1></div></header>
+<div class="layout">
+<aside class="panel profile" id="profile"></aside>
+<section>
+<nav class="tabs" aria-label="เมนูหลัก">
+<button class="btn tab active" data-tab="quests">เควส</button>
+<button class="btn tab" data-tab="level">วัดระดับ</button>
+<button class="btn tab" data-tab="history">ประวัติ</button><button class="btn tab" id="duelTab" data-tab="duel">ดวล</button>
+</nav>
+<div class="panel" id="content" aria-live="polite"></div>
+</section>
+</div>
+<p class="note">English Quest · เล่นได้โดยไม่ต้องสมัครสมาชิก ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้ โปรดส่งออกประวัติเพื่อสำรอง</p>
+</main>
+<dialog id="nameDialog"><form id="nameForm"><h2>ชื่อผู้เล่น</h2><label for="nameInput">ชื่อที่ต้องการให้แสดง</label><input id="nameInput" maxlength="32" required autocomplete="nickname"><p class="muted">แต่ละชื่อมีคะแนนและประวัติแยกกันในเครื่องนี้</p><div class="row"><button class="btn primary" type="submit">เข้าเล่น</button><button class="btn" type="button" id="cancelName">ยกเลิก</button></div></form></dialog>
+<script>
+const banks = {
+L0:[
+["คำว่า Hello หมายถึงอะไร?","สวัสดี|ขอบคุณ|ลาก่อน",0,"Hello ใช้ทักทาย แปลว่า สวัสดี"],
+["คำว่า Thank you หมายถึงอะไร?","ขอโทษ|ขอบคุณ|สบายดี",1,"Thank you แปลว่า ขอบคุณ"],
+["คำว่า cat หมายถึงอะไร?","สุนัข|นก|แมว",2,"cat แปลว่า แมว"],
+["คำว่า book หมายถึงอะไร?","หนังสือ|โต๊ะ|น้ำ",0,"book แปลว่า หนังสือ"],
+["คำว่า water หมายถึงอะไร?","อาหาร|น้ำ|ไฟ",1,"water แปลว่า น้ำ"],
+["คำว่า goodbye หมายถึงอะไร?","ลาก่อน|สวัสดีตอนเช้า|ขอบคุณ",0,"goodbye ใช้กล่าวลา"],
+["คำว่า one หมายถึงเลขใด?","2|1|3",1,"one คือ 1"],
+["คำว่า happy หมายถึงอะไร?","เหนื่อย|หิว|มีความสุข",2,"happy แปลว่า มีความสุข"],
+["คำว่า I หมายถึงอะไร?","ฉัน|คุณ|เขา",0,"I ใช้แทนตัวผู้พูด"],
+["คำว่า red หมายถึงสีอะไร?","สีน้ำเงิน|สีแดง|สีเขียว",1,"red แปลว่า สีแดง"]
+],
+A1:[
+["I _____ happy today.","am|is|are",0,"I ใช้กับ am"],
+["Roblox _____ me happy.","make|makes|making",1,"ประธานเอกพจน์ใช้ makes ใน present simple"],
+["They _____ play after school. (ปกติ)","usually|yesterday|now",0,"usually แปลว่า ปกติหรือมักจะ"],
+["My friends _____ me laugh.","make|makes|is",0,"friends เป็นพหูพจน์ จึงใช้ make"],
+["She _____ tired after school.","am|is|are",1,"She ใช้กับ is"],
+["What _____ your name?","am|is|are",1,"your name เป็นเอกพจน์"],
+["We play games _____ friends.","with|at|from",0,"with ใช้บอกว่าทำกับใคร"],
+["I play games _____ Saturday.","in|on|at",1,"ใช้ on กับวันในสัปดาห์"]
+],
+A2:[
+["Yesterday, we _____ a new game.","try|tried|trying",1,"yesterday ใช้ past simple"],
+["I usually _____ tired after school.","am|is|be",0,"I ใช้กับ am และ usually อยู่หลัง am ได้"],
+["If I get bored, I _____ games.","switch|switched|switching",0,"พูดถึงสิ่งที่ทำเป็นประจำ ใช้ present simple"],
+["I have _____ my homework already.","finish|finished|finishing",1,"have + past participle"],
+["This game is _____ than that one.","difficult|more difficult|most difficult",1,"ใช้ more difficult ... than"],
+["We _____ exploring when it started raining.","were|was|are",0,"We ใช้ were + verb-ing สำหรับเหตุการณ์ที่กำลังเกิดในอดีต"],
+["There aren't _____ players here.","much|many|anyone",1,"players นับได้ ใช้ many"],
+["I want _____ English better.","speak|to speak|speaking",1,"want ตามด้วย to + verb"]
+],
+B1:[
+["If I had more time, I _____ English every day.","will practice|would practice|practiced",1,"second conditional ใช้ if + past และ would + verb"],
+["I've played this game _____ two years.","since|for|during",1,"for ใช้กับช่วงเวลา"],
+["The guide, _____ knows the cave well, helped us.","who|which|where",0,"who ใช้ขยายคน"],
+["I was tired, _____ I kept playing.","because|but|unless",1,"but เชื่อมความที่ขัดกัน"],
+["She asked me where I _____.","was going|am I going|going",0,"คำถามทางอ้อมใช้ลำดับประธานตามด้วยกริยา"],
+["By the time we arrived, they _____ .","left already|had already left|have left",1,"past perfect บอกเหตุการณ์ที่เกิดก่อนอีกเหตุการณ์ในอดีต"],
+["Choose the closest meaning of 'give up'.","stop trying|start again|help out",0,"give up หมายถึงเลิกพยายาม"],
+["I look forward to _____ you again.","see|seeing|saw",1,"look forward to ตามด้วยคำนามหรือ verb-ing"]
+],
+B2:[
+["Had I known about the update, I _____ earlier.","would have played|will play|would play",0,"Had I known เป็นการกลับลำดับใน conditional อดีต"],
+["The game is challenging, _____ it rewards teamwork.","whereas|yet|unless",1,"yet เชื่อมความที่มีความขัดแย้ง"],
+["She insisted _____ the instructions again.","to read|on reading|read",1,"insist on ตามด้วย verb-ing"],
+["The results are _____ to change.","likely|probably|likelihood",0,"be likely to + verb"],
+["Which phrase means 'despite the difficulty'?","in spite of the difficulty|because of the difficulty|instead of difficulty",0,"in spite of แสดงการยอมรับข้อขัดแย้ง"],
+["We need a solution _____ everyone can agree.","which|on which|what",1,"agree on a solution จึงใช้ on which"],
+["The report should _____ by Friday.","have completed|be completed|completing",1,"modal + be + past participle เป็น passive"],
+["He denied _____ the message.","to send|sending|send",1,"deny ตามด้วย verb-ing"]
+],
+C1:[
+["Rarely _____ such a convincing argument.","I have heard|have I heard|I heard",1,"คำขึ้นต้นเชิงปฏิเสธ เช่น rarely ใช้ inversion"],
+["The proposal is contingent _____ additional funding.","to|on|with",1,"contingent on หมายถึงขึ้นอยู่กับ"],
+["Were it not for her advice, we _____ in trouble now.","would be|will be|had been",0,"Were it not for ใช้กับสถานการณ์สมมติปัจจุบัน"],
+["His remarks were open to _____ .","interpret|interpretation|interpreting it",1,"open to interpretation หมายถึงตีความได้หลายแบบ"],
+["Not until later _____ the implications.","we understood|did we understand|we had understood",1,"Not until ที่ขึ้นต้นประโยคใช้ inversion"],
+["The evidence is insufficient to _____ that claim.","substantiate|elaborate|implement",0,"substantiate หมายถึงสนับสนุนด้วยหลักฐาน"],
+["Much as I _____ the idea, I have reservations.","admire|am admiring|admired it",0,"Much as ใช้ยอมรับข้อหนึ่งก่อนกล่าวข้อสงวน"],
+["The findings were _____ from a small sample.","drawn|made out|taken up",0,"drawn from ใช้กล่าวถึงข้อสรุปที่ได้จากแหล่งข้อมูล"]
+]
+};
+const levels=Object.keys(banks);
+const quests=[
+{id:"L0",title:"เริ่มจากศูนย์",desc:"รู้จักคำทักทาย ตัวเลข สี และคำศัพท์ง่าย ๆ"},
+{id:"A1",title:"พื้นฐานภาษาอังกฤษ",desc:"กริยา คำบอกความถี่ และประโยคทั่วไป"},
+{id:"A2",title:"ภาษาอังกฤษในชีวิตประจำวัน",desc:"อดีต การเปรียบเทียบ และสถานการณ์ทั่วไป"},
+{id:"B1",title:"เล่าเรื่องและอธิบาย",desc:"เงื่อนไข การเล่าเหตุการณ์ และคำศัพท์"},
+{id:"B2",title:"สื่อสารอย่างคล่องขึ้น",desc:"โครงสร้างซับซ้อนและการใช้ภาษาในบริบท"},
+{id:"C1",title:"ภาษาอังกฤษขั้นสูง",desc:"สำนวนทางการและโครงสร้างระดับสูง"}
+];
+const key="englishQuest_v2";
+let data={active:"",players:{}}, storageOK=true;
+try{const raw=localStorage.getItem(key)||localStorage.getItem("englishQuest_v1");if(raw){const saved=JSON.parse(raw);if(saved.players&&typeof saved.active==="string")data=saved}}catch(e){storageOK=false}
+let tab="quests", run=null, lesson=null;
+const lessons={
+L0:["Hello = สวัสดี","Thank you = ขอบคุณ","Goodbye = ลาก่อน","cat = แมว · book = หนังสือ","water = น้ำ · happy = มีความสุข","one = 1 · red = สีแดง · I = ฉัน"],
+A1:["I am happy. = ฉันมีความสุข","She is tired. = เธอเหนื่อย","I usually play. = ฉันมักเล่น","It makes me happy. = มันทำให้ฉันมีความสุข","They make me laugh. = พวกเขาทำให้ฉันหัวเราะ"],
+A2:["I tried it yesterday. = ฉันลองมันเมื่อวาน","We were playing. = พวกเรากำลังเล่นอยู่ในอดีต","I have finished. = ฉันทำเสร็จแล้ว","More difficult than = ยากกว่า"],
+B1:["If I had time, I would play. = ถ้าฉันมีเวลา ฉันคงจะเล่น","For two years = เป็นเวลาสองปี","I look forward to seeing you. = ฉันตั้งตารอที่จะพบคุณ","Who ใช้ขยายคน"],
+B2:["Had I known, I would have waited. = ถ้าฉันรู้ก่อน ฉันคงรอ","Insist on doing something = ยืนยันที่จะทำบางสิ่ง","In spite of = แม้จะมี","Be likely to = มีแนวโน้มที่จะ"],
+C1:["Rarely have I heard… = น้อยครั้งที่ฉันเคยได้ยิน…","Contingent on = ขึ้นอยู่กับ","Not until later did we understand… = กว่าจะเข้าใจก็ภายหลัง","Substantiate = สนับสนุนด้วยหลักฐาน"]
+};
+function save(){try{localStorage.setItem(key,JSON.stringify(data));storageOK=true}catch(e){storageOK=false}}
+function player(){return data.players[data.active]}
+function newPlayer(){return {xp:0,history:[],estimate:null,stage:0,mastered:false}}
+function stageLabel(n){return "Lv. "+n+" · "+(n===0?"เริ่มจากศูนย์":levels[n])}
+Object.values(data.players).forEach(p=>{if(!Number.isInteger(p.stage)||p.stage<0||p.stage>=levels.length){p.stage=0;p.mastered=false}});
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderProfileBase(){
+ const p=player();const xp=p?p.xp:0;const stage=p?p.stage:0;
+ document.getElementById("profile").innerHTML='<div class="eyebrow">Player profile</div><div class="person"><div class="avatar">'+esc(data.active?data.active[0].toUpperCase():"?")+'</div><div><strong>'+esc(data.active||"ผู้เล่นใหม่")+'</strong><div class="muted">โปรไฟล์ผู้เล่น</div></div></div><div class="stat"><div class="muted">ระดับการเรียนปัจจุบัน</div><div class="level">'+esc(stageLabel(stage))+'</div><div class="bar"><span style="width:'+((stage+1)/levels.length*100)+'%"></span></div><div class="muted">ขั้นที่ '+(stage+1)+' / '+levels.length+(p&&p.mastered?" · ผ่านทุกขั้นแล้ว":"")+'</div></div><div class="stat"><div class="muted">คะแนนสะสม</div><b>'+xp+' XP</b></div><div class="stat"><div class="muted">ผลวัดระดับภาษาโดยประมาณ</div><div class="level">'+esc(p&&p.estimate?p.estimate.level:"ยังไม่วัด")+'</div></div><button class="btn" id="editName">'+(data.active?"เปลี่ยนผู้เล่น":"ตั้งชื่อผู้เล่น")+'</button>'+(storageOK?"":'<div class="bad">เบราว์เซอร์ไม่อนุญาตให้บันทึก ข้อมูลอาจหายเมื่อปิดหน้า</div>');
+ document.getElementById("editName").onclick=openName;
+}
+function openName(){document.getElementById("nameInput").value=data.active;document.getElementById("cancelName").classList.toggle("hidden",!data.active);document.getElementById("nameDialog").showModal()}
+document.getElementById("nameForm").onsubmit=e=>{e.preventDefault();const name=document.getElementById("nameInput").value.trim();if(!name)return;if(["__proto__","constructor","prototype"].includes(name)){document.getElementById("nameInput").setCustomValidity("กรุณาใช้ชื่ออื่น");document.getElementById("nameInput").reportValidity();return}if(!Object.hasOwn(data.players,name))Object.defineProperty(data.players,name,{value:newPlayer(),enumerable:true,writable:true,configurable:true});stopSpeech();data.active=name;run=null;lesson=null;tab="quests";save();document.getElementById("nameDialog").close();render()};
+document.getElementById("nameInput").oninput=e=>e.target.setCustomValidity("");
+document.getElementById("cancelName").onclick=()=>document.getElementById("nameDialog").close();
+document.getElementById("nameDialog").addEventListener("cancel",e=>{if(!data.active)e.preventDefault()});
+function changeTab(t){if(run&&!run.finished){if(!confirm("ออกจากรอบฝึกนี้หรือไม่?"))return}stopSpeech();run=null;lesson=null;tab=t;render()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>changeTab(b.dataset.tab));
+function render(){renderProfile();document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));const el=document.getElementById("content");if(run){renderRun(el);return}if(lesson){renderLessonWithDialogue(el);return}if(tab==="quests")renderQuests(el);if(tab==="level")renderLevel(el);if(tab==="history")renderHistory(el);if(tab==="duel")renderDuel(el)}
+function renderQuests(el){const stage=player()?.stage??0;el.innerHTML='<div class="eyebrow">Quest board</div><h2>กระดานเควส</h2><p class="muted">เริ่มที่ Lv. 0 แล้วเรียนทีละขั้น ฝึกอ่าน ฟัง เขียน พูดให้ผ่านครบ 4 ทักษะเพื่อเลื่อนไปขั้นถัดไป แต่ละทักษะได้ 10 XP</p>'+dailyCard()+quests.map((q,i)=>'<article class="quest"><div class="questhead"><h3>'+q.title+'</h3><span class="tag">'+esc(stageLabel(i))+'</span></div><p class="muted">'+q.desc+'</p><button class="btn '+(i<=stage?'primary':'')+'" data-lesson="'+q.id+'" '+(i>stage?'disabled':'')+'>'+(i>stage?'ยังไม่ปลดล็อก':i<stage?'ทบทวน':'เรียนและทำข้อสอบ')+'</button></article>').join("");bindDailyCard(el);el.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>{lesson=b.dataset.lesson;render()})}
+function renderLessonBase(el){const q=quests.find(x=>x.id===lesson);el.innerHTML='<div class="eyebrow">Study lesson</div><h2>'+esc(q.title)+'</h2><p class="muted">อ่านตัวอย่างก่อนเริ่มทดสอบ</p>'+lessons[lesson].map(s=>'<div class="feedback">'+esc(s)+'</div>').join("")+'<div class="row" style="margin-top:16px"><button class="btn primary" id="startTest">เริ่มฝึก 4 ทักษะ</button><button class="btn" id="lessonBack">กลับ</button></div>';document.getElementById("startTest").onclick=()=>{const id=lesson;lesson=null;startQuest(id)};document.getElementById("lessonBack").onclick=()=>{lesson=null;render()}}
+function renderLevel(el){const p=player();el.innerHTML='<div class="eyebrow">Placement test</div><h2>ประเมินระดับภาษา</h2><p>ทำแบบทดสอบคำศัพท์และไวยากรณ์ 18 ข้อ ตั้งแต่พื้นฐาน Lv. 0 ถึง C1 ใช้ดูพื้นฐานไวยากรณ์และคำศัพท์เพื่อเลือกทบทวน</p><p class="muted">ผลนี้เป็นการประเมินเบื้องต้นจากข้อเลือกตอบ ไม่ครอบคลุมการพูด การฟัง หรือการเขียน และไม่ใช่ผลสอบ CEFR อย่างเป็นทางการ ระดับประมาณจากการตอบถูกอย่างน้อย 2 จาก 3 ข้อต่อระดับตามลำดับ การเลื่อนขั้นต้องผ่านการฝึก 4 ทักษะ</p>'+(p&&p.estimate?'<div class="feedback">ผลล่าสุด <b class="good">'+esc(p.estimate.level)+'</b></div>':'')+'<button class="btn primary" id="placement">เริ่มวัดระดับ</button>';document.getElementById("placement").onclick=startPlacement}
+function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeQ(item,level){const opts=item[1].split("|");const correct=opts[item[2]];const choices=shuffled(opts);return {prompt:item[0],choices,answer:choices.indexOf(correct),why:item[3],level}}
+function requirePlayer(){if(!data.active||!player()){openName();return false}return true}
+function startQuest(level){return startSkillQuest(level)}
+function startPlacement(){if(!requirePlayer())return;run={type:"placement",label:"วัดระดับภาษา",questions:levels.flatMap(l=>shuffled(banks[l]).slice(0,3).map(x=>makeQ(x,l))),index:0,answers:[],finished:false};render()}
+function choose(i){if(!run||run.answers.length>run.index)return;run.answers.push(i===run.questions[run.index].answer);render()}
+function renderRun(el){
+ if(run.type==="skills"||run.type==="daily"){renderSkills(el);return}
+ if(run.finished){const count=run.answers.filter(Boolean).length;el.innerHTML='<div class="eyebrow">Completed</div><h2>จบรอบแล้ว!</h2><div class="level">'+count+' / '+run.questions.length+'</div><p>'+(run.type==="placement"?'ระดับโดยประมาณ <b class="good">'+esc(run.result)+'</b>':'ได้รับ <b class="good">'+count*10+' XP</b>')+'</p>'+(run.type==="placement"?'<div class="feedback">'+levels.map((l,i)=>'Lv. '+i+' '+run.questions.filter((q,j)=>q.level===l&&run.answers[j]).length+'/3').join(" · ")+'</div>': '<div class="feedback">'+esc(run.progress||"บันทึกผลแล้ว")+'</div>')+'<button class="btn primary" id="back">กลับกระดานเควส</button>';document.getElementById("back").onclick=()=>{run=null;tab="quests";render()};return}
+ const q=run.questions[run.index], answered=run.answers.length>run.index;const count=run.answers.filter(Boolean).length;
+ el.innerHTML='<div class="eyebrow">'+(run.type==="placement"?"Placement test":"Active quest")+'</div><h2>'+esc(run.label)+'</h2><div class="row between muted"><span>ข้อ '+(run.index+1)+' / '+run.questions.length+'</span><span>ถูก '+count+' ข้อ</span></div><div class="bar"><span style="width:'+((run.index+(answered?1:0))/run.questions.length*100)+'%"></span></div><div class="question">'+esc(q.prompt)+'</div>'+q.choices.map((v,i)=>'<button class="option '+(answered?(i===q.answer?"right":(!run.answers[run.index]&&i===run.selected?"wrong":"")):"")+'" data-choice="'+i+'" '+(answered?"disabled":"")+'><span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+esc(v)+'</span></button>').join("")+(answered?'<div class="feedback"><b class="'+(run.answers[run.index]?"good":"bad")+'">'+(run.answers[run.index]?"ถูกต้อง!":"ยังไม่ถูก")+'</b><div>'+esc(q.why)+'</div></div><button class="btn primary" id="next">'+(run.index===run.questions.length-1?"ดูผล":"ข้อต่อไป")+'</button>':"");
+ el.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{run.selected=Number(b.dataset.choice);choose(run.selected)});if(answered)document.getElementById("next").onclick=next;
+}
+function next(){if(!run||run.answers.length<=run.index)return;if(run.index<run.questions.length-1){run.index++;run.selected=null;render();return}
+ const p=player(), score=run.answers.filter(Boolean).length;let result=null;
+ if(run.type==="placement"){let idx=-1;for(let n=0;n<levels.length;n++){let correct=run.questions.filter((q,i)=>q.level===levels[n]&&run.answers[i]).length;if(correct>=2&&n===idx+1)idx=n;else break}result=idx<0?"Lv. 0 · ควรฝึกพื้นฐาน":idx===0?"พื้นฐานก่อน A1":levels[idx];p.estimate={level:result,date:new Date().toISOString()};}
+ else{const stage=levels.indexOf(run.level);if(score>=4&&stage===p.stage){if(stage<levels.length-1){p.stage++;run.progress="ผ่านแล้ว! ปลดล็อก "+stageLabel(p.stage)}else{p.mastered=true;run.progress="ผ่านทุกขั้นแล้ว!"}}else run.progress=score>=4?"ผ่านเควสทบทวนแล้ว":"ลองอ่านบทเรียนและทดสอบอีกครั้ง ต้องถูกอย่างน้อย 4 จาก 5 ข้อ"}
+ const xp=run.type==="quest"?score*10:0;p.xp+=xp;p.history.unshift({type:run.type,label:run.label,score,total:run.questions.length,xp,result,date:new Date().toISOString()});run.finished=true;run.result=result;save();render()
+}
+function renderHistory(el){const p=player();el.innerHTML='<div class="eyebrow">Session log</div><h2>ประวัติการทดสอบ</h2><p class="muted">ประวัติของ '+esc(data.active||"ผู้เล่น")+' บนเครื่องนี้</p>'+(p&&p.history.length?p.history.map(h=>'<div class="history"><div class="row between"><b>'+esc(h.label)+'</b><span class="tag">'+h.score+'/'+h.total+'</span></div><div class="muted">'+esc(new Date(h.date).toLocaleString("th-TH"))+' · '+(h.result?esc(h.result):'+'+h.xp+' XP')+'</div>'+(Array.isArray(h.skills)?'<div class="muted">'+h.skills.filter(r=>r&&Object.hasOwn(skillNames,r.skill)).map(r=>skillNames[r.skill]+': '+(r.pass?(r.self?'ยืนยันตนเอง':'ผ่าน'):'ฝึกเพิ่ม')).join(' · ')+'</div>':'')+'</div>').join(""):'<div class="feedback">ยังไม่มีประวัติ ลองทำเควสหรือวัดระดับก่อน</div>')+'<div class="row" style="margin-top:16px"><button class="btn" id="export">ส่งออกข้อมูล</button><button class="btn" id="import">นำเข้าข้อมูล</button><input type="file" id="file" accept=".json,application/json" class="hidden"></div><p class="note">ส่งออกเฉพาะโปรไฟล์ปัจจุบัน นำเข้าเพื่อเพิ่มเป็นชื่อผู้เล่นใหม่ในเครื่องนี้</p>';
+ document.getElementById("export").onclick=()=>{if(!p){openName();return}const blob=new Blob([JSON.stringify({version:1,name:data.active,player:p},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="english-quest-profile.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ document.getElementById("import").onclick=()=>document.getElementById("file").click();document.getElementById("file").onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error();const d=JSON.parse(await f.text());if(d.version!==1||typeof d.name!=="string"||!d.name.trim()||!d.player||!Number.isSafeInteger(d.player.xp)||d.player.xp<0||!Array.isArray(d.player.history))throw Error();let name=d.name.trim().slice(0,32);if(["__proto__","constructor","prototype"].includes(name))throw Error();const history=d.player.history.filter(h=>h&&typeof h.label==="string"&&Number.isFinite(h.score)&&Number.isFinite(h.total)&&Number.isFinite(h.xp)&&typeof h.date==="string").map(h=>({label:h.label.slice(0,100),score:h.score,total:h.total,xp:h.xp,date:h.date,result:typeof h.result==="string"?h.result.slice(0,60):null,skills:Array.isArray(h.skills)?h.skills.filter(r=>r&&["read","listen","write","speak"].includes(r.skill)).map(r=>({skill:r.skill,pass:r.pass===true,self:r.self===true})):undefined}));const estimate=d.player.estimate&&typeof d.player.estimate.level==="string"?{level:d.player.estimate.level.slice(0,60)}:null;if(Object.hasOwn(data.players,name)){let n=2,base=name.slice(0,26);while(Object.hasOwn(data.players,base+" ("+n+")"))n++;name=base+" ("+n+")"}Object.defineProperty(data.players,name,{value:{xp:d.player.xp,history,estimate,stage:Number.isInteger(d.player.stage)&&d.player.stage>=0&&d.player.stage<levels.length?d.player.stage:0,mastered:d.player.mastered===true,daily:dailyValid(d.player.daily)&&d.player.daily.plan.every(x=>levels.indexOf(x.level)<=(Number.isInteger(d.player.stage)?d.player.stage:0))?{date:d.player.daily.date,plan:d.player.daily.plan,results:d.player.daily.results,completed:d.player.daily.completed===true}:null},enumerable:true,writable:true,configurable:true});data.active=name;save();render()}catch(err){alert("ไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์ที่ส่งออกจาก English Quest")}};
+}
+// Each task uses an everyday situation. Answers are examples, not exhaustive assessments.
+const skillSets = {
+ L0:{
+  read:["อ่าน “Hello, I'm Ben.” เขาชื่ออะไร?","Ben|Tom|Sam",0,"Hello, I'm Ben. = สวัสดี ฉันชื่อเบน"],
+  listen:["ฟังแล้วเลือกคำแปล","Goodbye.","ลาก่อน|สวัสดี|ขอบคุณ",0,"Goodbye. = ลาก่อน"],
+  write:["เขียนภาษาอังกฤษว่า “ขอบคุณ”",["thank you","thanks"],"Thank you. = ขอบคุณ"],
+  speak:["ทักทายเพื่อนเป็นภาษาอังกฤษ",["hello","hi","hello there","hi there"],"Hello! / Hi!"]
+ },
+ A1:{
+  read:["Read: “I usually play games after school.” When does the speaker play?","After school|Before school|At midnight",0,"usually = ปกติ"],
+  listen:["Listen. How is the speaker feeling?","I'm a little tired today.","Tired|Happy|Hungry",0,"I'm a little tired today. = วันนี้ฉันเหนื่อยนิดหน่อย"],
+  write:["เขียนประโยคว่า “ฉันชอบเล่นเกม”",["I like playing games","I like to play games","I enjoy playing games"],"I like playing games."],
+  speak:["แนะนำตัวว่า “ฉันชื่อ…” โดยใช้ชื่อ Top หรือชื่อของคุณ",["My name is Top","I'm Top","I am Top"],"My name is Top. เปลี่ยน Top เป็นชื่อของคุณได้","name"]
+ },
+ A2:{
+  read:["Read: “We planned to go out, but it started raining.” What happened?","It rained|They went swimming|They missed a bus",0,"planned = วางแผนไว้"],
+  listen:["Listen. What did the speaker do yesterday?","I visited my cousin yesterday.","Visited a cousin|Played football|Went shopping",0,"visited = ไปเยี่ยมในอดีต"],
+  write:["เขียนขอให้เพื่อนพูดอีกครั้งอย่างสุภาพ",["Could you say that again please","Can you say that again please","Could you repeat that please","Can you repeat that please","Could you repeat that","Can you repeat that"],"Could you say that again, please?"],
+  speak:["ขอให้คู่สนทนาพูดช้าลงอย่างสุภาพ",["Could you speak more slowly please","Can you speak more slowly please","Could you speak more slowly","Can you speak more slowly","Please speak more slowly"],"Could you speak more slowly, please?"]
+ },
+ B1:{
+  read:["Read: “I missed the bus, so I ended up walking.” How did the speaker get there?","On foot|By bus|By bike",0,"ended up = สุดท้ายก็"],
+  listen:["Listen. Why did the speaker stay home?","I stayed home because I wasn't feeling well.","They felt unwell|They had guests|They were busy at work",0,"wasn't feeling well = รู้สึกไม่สบาย"],
+  write:["เขียนบอกเพื่อนว่าคุณไปไม่ได้เพราะป่วย",["I can't come because I'm sick","I can't come because I'm ill","I can't make it because I'm sick","I can't come because I am sick","I'm sick so I can't come"],"I can't make it because I'm sick."],
+  speak:["ตอบคำชวน “Would you like to join us?” โดยตอบรับอย่างเป็นธรรมชาติ",["I'd love to","I'd be happy to","Sure I'd love to","Yes I'd love to","Sure that sounds great","Sounds good","Sure sounds good"],"I'd love to! / Sounds good!"]
+ },
+ B2:{
+  read:["Read: “I'd be happy to help, provided we agree on a schedule.” What is the condition?","Agreeing on a schedule|Finishing today|Getting paid",0,"provided = โดยมีเงื่อนไขว่า"],
+  listen:["Listen. What is the speaker doing?","I see your point, although I'm not entirely convinced.","Expressing doubt politely|Agreeing completely|Changing the subject",0,"I see your point = เข้าใจประเด็นของคุณ"],
+  write:["ตอบอย่างสุภาพว่าคุณเข้าใจแต่ไม่เห็นด้วย (ใช้ I see your point หรือ I understand)",["I see your point but I disagree","I see your point but I don't agree","I understand but I disagree","I understand your point but I disagree","I see your point but I'm not convinced"],"I see your point, but I disagree."],
+  speak:["ขอให้เพื่อนอธิบายให้ชัดขึ้นอย่างสุภาพ",["Could you clarify what you mean","Can you clarify what you mean","Could you explain what you mean","Would you mind explaining what you mean"],"Could you clarify what you mean?"]
+ },
+ C1:{
+  read:["Read: “The proposal is sound in principle, albeit difficult to implement.” What is the reservation?","Practical implementation|The underlying idea|Its popularity",0,"albeit = แม้ว่า ใช้เพิ่มข้อสงวน"],
+  listen:["Listen. What does the speaker imply?","I wouldn't rule it out, though I'd be reluctant to commit just yet.","They are open but hesitant|They have firmly rejected it|They have already agreed",0,"rule it out = ตัดความเป็นไปได้ทิ้ง"],
+  write:["เขียนแสดงข้อสงวนอย่างสุภาพ โดยใช้ reservations",["I have reservations about the proposal","I have some reservations about the proposal","I do have reservations about the proposal","I have reservations about it"],"I do have reservations about the proposal."],
+  speak:["ตอบข้อเสนอโดยเปิดรับแต่ยังไม่ตกลง ใช้ I wouldn't rule it out หรือ I'm open to the idea",["I wouldn't rule it out","I wouldn't rule it out but I'd need more time","I'm open to the idea","I'm open to the idea but I'd need more time"],"I wouldn't rule it out, but I'd need more time."]
+ }
+};
+const skillNames={read:"อ่าน",listen:"ฟัง",write:"เขียน",speak:"พูด"};
+function normalizeAnswer(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,"").replace(/\s+/g," ").trim()}
+function matchesSkill(answer,task){
+ const norm=normalizeAnswer(answer);
+ if(task[3]==="name")return /^(my name is|i'm|i am) [a-z ]{1,30}$/.test(norm);
+ return task[1].some(a=>normalizeAnswer(a)===norm);
+}
+let speechRecognition=null, speechUsed=false, speechTranscript="";
+function stopSpeech(){try{window.speechSynthesis?.cancel();speechRecognition?.abort()}catch(e){}speechRecognition=null}
+function playLine(line){
+ if(!("speechSynthesis" in window)){alert("เบราว์เซอร์นี้ไม่มีเสียงอ่าน กรุณาใช้ Chrome หรือ Edge");return}
+ try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line);u.lang="en-US";u.rate=0.85;u.onstart=()=>{speechUsed=true};u.onerror=()=>{const n=document.getElementById("audioStatus");if(n)n.textContent="เล่นเสียงไม่ได้ กรุณาลองเบราว์เซอร์อื่น"};window.speechSynthesis.speak(u)}catch(e){alert("เล่นเสียงไม่ได้")}
+}
+function startSkillQuest(level){
+ if(!requirePlayer()||!levels.includes(level)||levels.indexOf(level)>player().stage)return;
+ stopSpeech();speechUsed=false;speechTranscript="";
+ run={type:"skills",level,tasks:Object.fromEntries(["read","listen","write","speak"].map(s=>[s,Math.random()<0.5?skillSets[level][s]:extraSkills[level][s]])),label:quests.find(q=>q.id===level).title,index:0,results:[],answered:false,finished:false};
+ render();
+}
+function renderSkills(el){
+ if(run.finished){
+  el.innerHTML='<div class="eyebrow">Quest completed</div><h2>ผลการฝึก</h2><div class="level">'+run.results.filter(r=>r.pass).length+' / '+taskCount()+'</div>'+run.results.map(r=>'<div class="feedback">'+skillNames[r.skill]+' · <b class="'+(r.pass?"good":"bad")+'">'+(r.pass?(r.self?"ฝึกเอง / ยืนยันตนเอง":"ผ่าน"):"ควรฝึกเพิ่ม")+'</b></div>').join("")+'<p class="muted" style="margin-top:12px">'+esc(run.progress)+'</p><button class="btn primary" id="skillBack">กลับกระดานเควส</button>';
+  document.getElementById("skillBack").onclick=()=>{run=null;tab="quests";render()};return;
+ }
+ const skill=skillAt(),task=taskAt(),total=taskCount();
+ const choice=skill==="read"||skill==="listen";
+ el.innerHTML='<div class="eyebrow">Four skills · '+(run.index+1)+' / '+total+(run.type==="daily"?' · '+esc(stageLabel(levels.indexOf(run.daily.plan[run.index].level))):'')+'</div><h2>ฝึก'+skillNames[skill]+'</h2><div class="bar"><span style="width:'+((run.index+(run.answered?1:0))*100/total)+'%"></span></div><div class="question">'+esc(task[0])+'</div>'+
+ (skill==="listen"?'<button class="btn primary" id="audioBtn">▶ ฟังเสียงภาษาอังกฤษ</button><p class="muted" id="audioStatus">กดฟังได้หลายครั้ง</p>':'')+
+ (choice?task[1].split("|").map((s,i)=>'<button class="option" data-schoice="'+i+'" '+(run.answered?"disabled":"")+'><span class="letter">'+String.fromCharCode(65+i)+'</span>'+esc(s)+'</button>').join(""):
+ '<label for="skillAnswer">'+(skill==="speak"?"พูดผ่านไมโครโฟน หรือพิมพ์คำที่พูดเพื่อฝึก":"พิมพ์คำตอบภาษาอังกฤษ")+'</label><input id="skillAnswer" autocomplete="off" '+(run.answered?"disabled":"")+'>'+
+ (skill==="speak"?'<div class="row" style="margin-top:9px"><button class="btn" id="micBtn" '+(run.answered?"disabled":"")+'>🎙 เริ่มพูด</button><button class="btn" id="modelBtn">▶ ฟังตัวอย่าง</button></div><p class="muted" id="micStatus">เบราว์เซอร์อาจส่งเสียงไปยังบริการถอดเสียงออนไลน์เมื่อใช้ไมค์</p>':'')+
+ '<button class="btn primary" id="checkSkill" '+(run.answered?"disabled":"")+'>ตรวจคำตอบ</button>'+
+ (skill==="speak"?'<p class="note">หากใช้ไมค์ไม่ได้ สามารถฝึกพูดเองแล้วตรวจเทียบตัวอย่างได้ ผลจะระบุว่าเป็นการประเมินตนเอง</p><button class="btn" id="selfSkill" '+(run.answered?"disabled":"")+'>พูดเองและตรวจเทียบแล้ว</button>':''));
+ if(skill==="listen")document.getElementById("audioBtn").onclick=()=>playLine(task[1]);
+ if(skill==="speak"){
+  document.getElementById("modelBtn").onclick=()=>playLine(task[1][0]);
+  document.getElementById("micBtn").onclick=()=>{
+   const Rec=window.SpeechRecognition||window.webkitSpeechRecognition, status=document.getElementById("micStatus");
+   if(!Rec){status.textContent="เบราว์เซอร์นี้ไม่รองรับไมค์สำหรับการถอดเสียง ใช้การประเมินตนเองได้";return}
+   try{stopSpeech();speechTranscript="";speechRecognition=new Rec();speechRecognition.lang="en-US";speechRecognition.onresult=e=>{if(run&&["skills","daily"].includes(run.type)&&!run.answered){speechTranscript=e.results[0][0].transcript;document.getElementById("skillAnswer").value=speechTranscript;status.textContent="ถอดเสียงแล้ว โปรดตรวจและกดตรวจคำตอบ"}};
+    speechRecognition.onerror=()=>{status.textContent="ใช้ไมค์ไม่ได้ ตรวจสิทธิ์ไมโครโฟน หรือประเมินตนเอง"};speechRecognition.onend=()=>{speechRecognition=null};status.textContent="กำลังฟัง…";speechRecognition.start()
+   }catch(e){status.textContent="เริ่มไมค์ไม่ได้ ใช้การประเมินตนเองได้"}
+  };
+  document.getElementById("selfSkill").onclick=()=>finishSkill(true,true);
+ }
+ if(choice)el.querySelectorAll("[data-schoice]").forEach(b=>b.onclick=()=>{
+  if(skill==="listen"&&!speechUsed){alert("กรุณากดฟังเสียงก่อนตอบ");return}
+  finishSkill(Number(b.dataset.schoice)===task[2],false);
+ });
+ if(!choice)document.getElementById("checkSkill").onclick=()=>{
+  const value=document.getElementById("skillAnswer").value.trim();if(!value)return;
+  // Typed speaking answers are practice only unless the learner self-checks.
+  if(skill==="speak"){if(!speechTranscript||value!==speechTranscript){alert("ใช้ไมค์เพื่อตรวจจากเสียง หรือฝึกพูดแล้วเลือกประเมินตนเอง");return}finishSkill(matchesSkill(value,task),false);return}
+  finishSkill(matchesSkill(value,task),false);
+ };
+ if(run.answered){
+  const feedback=document.createElement("div");feedback.className="feedback";
+  const r=run.results[run.results.length-1];feedback.innerHTML='<b class="'+(r.pass?"good":"bad")+'">'+(r.pass?(r.self?"บันทึกการฝึกตนเอง":"ผ่านทักษะนี้"):"ลองฝึกอีกครั้งในรอบถัดไป")+'</b><div>'+esc(choice?(skill==="listen"?task[3]:"คำตอบ: "+task[1].split("|")[task[2]]+" · "+task[3]):task[2])+'</div>';
+  el.appendChild(feedback);const b=document.createElement("button");b.className="btn primary";b.textContent=run.index===total-1?"ดูผล":"ข้อต่อไป";b.onclick=run.type==="daily"?nextDaily:nextSkill;el.appendChild(b);
+ }
+}
+function finishSkill(pass,self){
+ if(!run||!["skills","daily"].includes(run.type)||run.answered)return;
+ const skill=skillAt();
+ run.results.push({skill,pass,self});run.answered=true;if(run.type==="daily"){run.daily.results=[...run.results];save()}stopSpeech();render();
+}
+function nextSkill(){
+ if(!run||!run.answered)return;stopSpeech();speechUsed=false;
+ if(run.index<3){run.index++;run.answered=false;render();return}
+ const p=player(),score=run.results.filter(r=>r.pass).length,stage=levels.indexOf(run.level),self=run.results.some(r=>r.self);
+ if(score===4&&stage===p.stage){if(stage<levels.length-1){p.stage++;run.progress="ผ่านครบ 4 ทักษะ ปลดล็อก "+stageLabel(p.stage)}else{p.mastered=true;run.progress="ผ่านทุกขั้นแล้ว ควรฝึกสนทนาจริงเพิ่มเติม"}}
+ else run.progress=score===4?"ผ่านเควสทบทวนแล้ว":"ฝึกทักษะที่ยังไม่ผ่าน แล้วลองอีกครั้ง";
+ const xp=score*10;p.xp+=xp;p.history.unshift({type:"skills",label:stageLabel(stage)+" · "+run.label+(self?" (ประเมินตนเอง)":"") ,score,total:4,xp,date:new Date().toISOString(),skills:run.results});
+ run.finished=true;save();render();
+}
+
+const extraSkills={
+ L0:{
+  read:["อ่าน “My name is May.” เธอชื่ออะไร?","May|Anna|Kate",0,"My name is May. = ฉันชื่อเมย์"],
+  listen:["ฟังแล้วเลือกคำแปล","Water.","น้ำ|หนังสือ|แมว",0,"Water = น้ำ"],
+  write:["เขียนคำว่า “แมว” เป็นภาษาอังกฤษ",["cat"],"cat"],
+  speak:["พูดคำว่า “ขอบคุณ” เป็นภาษาอังกฤษ",["Thank you","Thanks"],"Thank you!"]
+ },
+ A1:{
+  read:["Read: “He is happy today.” How does he feel?","Happy|Tired|Angry",0,"happy = มีความสุข"],
+  listen:["Listen. Where does the speaker play?","I play games at home.","At home|At school|At a cafe",0,"at home = ที่บ้าน"],
+  write:["เขียนว่า “ฉันเหนื่อยนิดหน่อย”",["I'm a little tired","I am a little tired","I'm a bit tired","I am a bit tired"],"I'm a little tired."],
+  speak:["ตอบ “How are you?” แบบสั้น ๆ",["I'm good","I'm good thank you","I'm fine","I'm fine thank you","I'm well","I'm good thanks"],"I'm good, thanks!"]
+ },
+ A2:{
+  read:["Read: “The cafe closes at six, so we need to hurry.” When does it close?","At six|At seven|At five",0,"closes at six = ปิดหกโมง"],
+  listen:["Listen. When will they meet?","Let's meet tomorrow morning.","Tomorrow morning|Tonight|Tomorrow evening",0,"tomorrow morning = พรุ่งนี้เช้า"],
+  write:["เขียนบอกว่า “เมื่อวานฉันเล่นเกม”",["I played games yesterday","Yesterday I played games","I played a game yesterday"],"I played games yesterday."],
+  speak:["สั่งกาแฟอย่างสุภาพ",["I'd like a coffee please","Can I have a coffee please","Could I have a coffee please","A coffee please"],"Could I have a coffee, please?"]
+ },
+ B1:{
+  read:["Read: “I was going to call, but I got caught up in work.” Why didn't they call?","They were busy with work|They forgot the number|They had no phone",0,"got caught up in = ติดพันอยู่กับ"],
+  listen:["Listen. What does the speaker suggest?","Why don't we meet a little earlier?","Meeting earlier|Canceling the meeting|Meeting later",0,"Why don't we ...? ใช้เสนอแนะ"],
+  write:["เขียนเสนอให้เจอกันพรุ่งนี้ ใช้ Let's",["Let's meet tomorrow","Let's meet up tomorrow"],"Let's meet tomorrow."],
+  speak:["ปฏิเสธคำชวนอย่างสุภาพเพราะมีธุระ",["I'd love to but I'm busy","Sorry I'm busy","Sorry I can't make it","I'd love to but I have plans"],"I'd love to, but I have plans."]
+ },
+ B2:{
+  read:["Read: “The plan might work, assuming we can get enough people.” What is needed?","Enough people|More money|A new location",0,"assuming = โดยสมมติว่า"],
+  listen:["Listen. What is the speaker suggesting?","We might want to reconsider the timing.","Changing the timing may help|The timing is perfect|The project is finished",0,"might want to ทำให้ข้อเสนอแนะสุภาพขึ้น"],
+  write:["เขียนเสนอทางเลือก ใช้ What if",["What if we try another approach","What if we tried another approach","What if we try something else","What if we tried something else"],"What if we tried another approach?"],
+  speak:["เสนอความคิดใหม่อย่างสุภาพ ใช้ How about",["How about trying a different approach","How about we try a different approach","How about trying something else","How about we try something else"],"How about trying something else?"]
+ },
+ C1:{
+  read:["Read: “While the evidence is compelling, it falls short of proving causation.” What is the limitation?","It does not establish causation|The evidence is irrelevant|The evidence is weak",0,"falls short of = ยังไม่ถึงระดับที่จะ"],
+  listen:["Listen. What is implied?","I'd be inclined to agree, were it not for the unresolved funding issue.","Agreement depends on funding concerns|Funding is resolved|The speaker fully agrees",0,"were it not for = หากไม่มีปัจจัยนี้"],
+  write:["เขียนเสนอข้อพิจารณาเพิ่มเติมอย่างสุภาพ ใช้ worth considering",["It's worth considering the alternatives","It is worth considering the alternatives","It's worth considering the risks","It is worth considering the risks"],"It's worth considering the alternatives."],
+  speak:["แสดงความเห็นต่างอย่างสุภาพโดยยอมรับอีกมุมมอง ใช้ I take your point",["I take your point but I see it differently","I take your point though I see it differently","I take your point but I have some reservations"],"I take your point, but I see it differently."]
+ }
+};
+const dialogues={
+ L0:["ทักทายเพื่อน","Hello!","Hi!","สวัสดี! — สวัสดี!"],
+ A1:["แนะนำตัว","Hi! What's your name?","I'm Top. Nice to meet you!","สวัสดี คุณชื่ออะไร — ฉันชื่อท็อป ยินดีที่ได้รู้จัก"],
+ A2:["สั่งเครื่องดื่ม","What would you like?","I'd like a coffee, please.","ต้องการอะไร — ขอกาแฟหนึ่งแก้ว"],
+ B1:["นัดเพื่อน","Would you like to hang out tomorrow?","I'd love to! What time works for you?","พรุ่งนี้ไปเที่ยวกันไหม — ยินดีเลย สะดวกกี่โมง"],
+ B2:["แสดงความเห็นต่าง","I think we should start earlier.","I see your point, but could we start at nine instead?","ฉันว่าเราควรเริ่มเร็วขึ้น — เข้าใจนะ แต่เริ่มเก้าโมงแทนได้ไหม"],
+ C1:["หารือข้อเสนอ","Would you be comfortable moving forward with the proposal?","I'm open to it, though I'd like to clarify a few details first.","คุณพร้อมเดินหน้าข้อเสนอไหม — ฉันเปิดรับนะ แต่อยากขอความชัดเจนบางจุดก่อน"]
+};
+function addAlphabet(el){
+ const box=document.createElement("section");box.className="quest";
+ box.innerHTML='<div class="eyebrow">Alphabet</div><h3>รู้จักตัวอักษร A–Z</h3><p class="muted">กดตัวอักษรเพื่อฟังชื่อภาษาอังกฤษ แล้วลองพูดตาม</p>';
+ const row=document.createElement("div");row.className="row";
+ for(const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){const b=document.createElement("button");b.className="btn small";b.textContent=ch;b.onclick=()=>playLine(ch);row.appendChild(b)}
+ box.appendChild(row);const words=document.createElement("div");words.className="row";words.style.marginTop="12px";
+ for(const w of ["Hello","Thank you","Goodbye","cat","book","water","happy","one","red","I"]){const b=document.createElement("button");b.className="btn small";b.textContent="▶ "+w;b.onclick=()=>playLine(w);words.appendChild(b)}
+ box.appendChild(words);el.appendChild(box);
+}
+function renderLessonWithDialogue(el){
+ renderLessonBase(el);
+ if(lesson==="L0")addAlphabet(el);
+ const d=dialogues[lesson];const box=document.createElement("section");box.className="quest";
+ box.innerHTML='<div class="eyebrow">Conversation practice</div><h3>'+esc(d[0])+'</h3><p class="muted">ฟังคู่สนทนา แล้วลองตอบออกเสียงด้วยคำของตัวเอง</p><button class="btn" id="partnerAudio">▶ ฟังคู่สนทนา</button><p class="question">'+esc(d[1])+'</p><details><summary>ดูตัวอย่างคำตอบและคำแปล</summary><p>'+esc(d[2])+'</p><p class="muted">'+esc(d[3])+'</p><button class="btn" id="replyAudio">▶ ฟังตัวอย่างคำตอบ</button></details>';
+ el.appendChild(box);box.querySelector("#partnerAudio").onclick=()=>playLine(d[1]);box.querySelector("#replyAudio").onclick=()=>playLine(d[2]);
+ const examples=document.createElement("div");examples.className="row";examples.style.marginTop="12px";
+ const audio=document.createElement("button");audio.className="btn";audio.textContent="▶ ฟังตัวอย่างบทเรียน";
+ audio.onclick=()=>playLine(d[1]);examples.appendChild(audio);el.appendChild(examples);
+}
+
+function localDay(){
+ const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dailyValid(d){
+ return !!(d&&typeof d.date==="string"&&Array.isArray(d.plan)&&d.plan.length>=4&&d.plan.length<=levels.length&&
+  d.plan.every(x=>x&&levels.includes(x.level)&&["read","listen","write","speak"].includes(x.skill)&&(x.variant===0||x.variant===1))&&
+  Array.isArray(d.results)&&d.results.length<=d.plan.length&&d.results.every((r,i)=>r&&r.skill===d.plan[i].skill&&typeof r.pass==="boolean"&&typeof r.self==="boolean"));
+}
+function dailyToday(){
+ const p=player();return p&&dailyValid(p.daily)&&p.daily.date===localDay()?p.daily:null;
+}
+function createDaily(p){
+ const stage=Math.max(0,Math.min(p.stage,levels.length-1));
+ const levelList=levels.slice(0,stage+1);
+ while(levelList.length<4)levelList.push(levels[Math.floor(Math.random()*(stage+1))]);
+ const skillList=shuffled(["read","listen","write","speak"]);
+ while(skillList.length<levelList.length)skillList.push(["read","listen","write","speak"][Math.floor(Math.random()*4)]);
+ return {date:localDay(),plan:shuffled(levelList).map((level,i)=>({level,skill:skillList[i],variant:Math.random()<0.5?0:1})),results:[],completed:false};
+}
+function dailyCard(){
+ const d=dailyToday(),p=player(),n=d?d.plan.length:Math.max(4,(p?.stage??0)+1);
+ return '<article class="quest"><div class="questhead"><h3>เควสประจำวัน</h3><span class="tag">Daily</span></div><p class="muted">สุ่มทบทวนเฉพาะเลเวล 0 ถึงเลเวลปัจจุบัน ครบทั้ง 4 ทักษะ · '+n+' ข้อ</p>'+
+  (d?'<p class="muted">ความคืบหน้า '+d.results.length+' / '+d.plan.length+' ข้อ</p>':'')+
+  '<button class="btn primary" id="dailyStart" '+(d?.completed?'disabled':'')+'>'+(d?.completed?'ทำครบวันนี้แล้ว':d?'ทำต่อ':'เริ่มเควสวันนี้')+'</button><p class="note">สุ่มหนึ่งครั้งต่อวันตามเวลาของเครื่อง เลเวลที่ปลดล็อกใหม่จะเริ่มรวมในวันถัดไป</p></article>';
+}
+function bindDailyCard(el){const b=el.querySelector("#dailyStart");if(b)b.onclick=startDaily}
+function startDaily(){
+ if(!requirePlayer())return;const p=player();let d=dailyToday();
+ if(!d){d=createDaily(p);p.daily=d;save()}if(d.completed)return;
+ stopSpeech();speechUsed=false;speechTranscript="";
+ run={type:"daily",label:"เควสประจำวัน",daily:d,index:Math.min(d.results.length,d.plan.length-1),results:[...d.results],answered:d.results.length>0&&d.results.length===d.plan.length,finished:false};
+ render();
+}
+function skillAt(){return run.type==="daily"?run.daily.plan[run.index].skill:["read","listen","write","speak"][run.index]}
+function taskAt(){
+ if(run.type!=="daily")return run.tasks[skillAt()];
+ const item=run.daily.plan[run.index];return (item.variant?extraSkills:skillSets)[item.level][item.skill];
+}
+function taskCount(){return run.type==="daily"?run.daily.plan.length:4}
+function nextDaily(){
+ if(!run||!run.answered)return;stopSpeech();speechUsed=false;speechTranscript="";
+ const d=run.daily;
+ if(run.index<d.plan.length-1){run.index++;run.answered=false;render();return}
+ const p=player(),score=d.results.filter(r=>r.pass).length,xp=d.completed?0:score*10;
+ if(!d.completed){d.completed=true;p.xp+=xp;p.history.unshift({type:"daily",label:"เควสประจำวัน"+(d.results.some(r=>r.self)?" (ประเมินตนเอง)":""),score,total:d.plan.length,xp,date:new Date().toISOString(),skills:[...d.results]});save()}
+ run.progress="บันทึกเควสประจำวันแล้ว · +"+xp+" XP · กลับมาใหม่วันถัดไป";run.finished=true;render();
+}
+
+let duelAvailable=false,duelUser=null,duelState=null,duelOffset=0,duelSignature="",duelMessage="",duelBusy=false;
+const duelDraft={name:"",loginName:"",password:"",homework:{}};
+async function duelApi(route,body){
+ const r=await fetch("/api/"+route,body===undefined?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok){const e=Error(j.error||"เกิดข้อผิดพลาด");e.status=r.status;throw e}return j;
+}
+function duelNav(){
+ const b=document.getElementById("duelTab");if(!b)return;
+ const incoming=duelState?.duels.filter(d=>d.status==="pending"&&d.b.id===duelUser?.id).length||0;
+ const active=duelState?.duels.some(d=>d.status==="active");
+ b.textContent="ดวล"+(incoming?" · "+incoming:active?" · กำลังดวล":"");
+}
+async function refreshDuel(){
+ if(location.protocol==="file:")return;
+ try{
+  if(!duelAvailable){const s=await duelApi("session");duelAvailable=true;duelUser=s.user;if(tab==="duel")renderDuel(document.getElementById("content"))}
+  if(!duelUser){duelNav();return}
+  const s=await duelApi("state");duelState=s;duelUser=s.user;duelOffset=s.serverTime-Date.now();
+  const sig=JSON.stringify([s.user,s.duels]);if(sig!==duelSignature){
+   duelSignature=sig;duelNav();renderProfile();
+   if(tab==="duel")renderDuel(document.getElementById("content"));
+  }
+ }catch(e){if(e.status===401){duelUser=null;duelState=null;duelSignature="";renderProfile();duelNav();if(tab==="duel")renderDuel(document.getElementById("content"));return}if(duelAvailable&&duelUser){duelMessage="เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กำลังลองใหม่";if(tab==="duel")showDuelMessage()}}
+}
+function showDuelMessage(){const n=document.getElementById("duelMsg");if(n)n.textContent=duelMessage}
+async function duelPost(route,payload){
+ if(duelBusy)return;duelBusy=true;duelMessage="";
+ try{await duelApi(route,payload);await refreshDuel()}
+ catch(e){duelMessage=e.message;showDuelMessage()}
+ finally{duelBusy=false}
+}
+function duelButton(el,selector,fn){const b=el.querySelector(selector);if(b)b.onclick=fn}
+function renderDuel(el){
+ const intro='<div class="eyebrow">Live duel</div><h2>ดวลภาษาอังกฤษ</h2>';
+ const msg='<p class="muted" id="duelMsg">'+esc(duelMessage)+'</p>';
+ if(!duelAvailable){
+  el.innerHTML=intro+'<div class="feedback">การดวลต้องใช้เซิร์ฟเวอร์ร่วมกัน เปิดเว็บผ่านชุด English Quest Multiplayer แล้วให้เพื่อนเข้า URL เดียวกัน</div><p class="muted">ดูวิธีเริ่มใช้งานใน README ของชุดไฟล์</p>';return;
+ }
+ if(!duelUser){
+  el.innerHTML=intro+'<p class="muted">สร้างบัญชีสำหรับเล่นกับเพื่อน บัญชีดวลแยกจากโปรไฟล์ฝึกบนเครื่อง</p><form id="duelAuth"><label>ชื่อผู้เล่น<input id="onlineName" required minlength="3" maxlength="24" autocomplete="username" value="'+esc(duelDraft.loginName)+'"></label><label>รหัสผ่านอย่างน้อย 8 ตัว<input id="onlinePass" type="password" required minlength="8" maxlength="128" autocomplete="current-password"></label><div class="row" style="margin-top:12px"><button class="btn primary" type="submit" value="login">เข้าสู่ระบบ</button><button class="btn" type="submit" value="register">สร้างบัญชี</button></div></form>'+msg;
+  el.querySelector("#duelAuth").onsubmit=async e=>{
+   e.preventDefault();const name=el.querySelector("#onlineName").value.trim(),password=el.querySelector("#onlinePass").value;
+   try{const s=await duelApi(e.submitter?.value==="register"?"register":"login",{name,password});duelUser=s.user;duelMessage="";duelDraft.loginName=name;await refreshDuel();renderDuel(el)}
+   catch(err){duelMessage=err.message;showDuelMessage()}
+  };return;
+ }
+ const u=duelUser,duels=duelState?.duels||[],active=duels.find(d=>d.status==="active");
+ const pending=duels.filter(d=>d.status==="pending"),finished=duels.filter(d=>!["pending","active"].includes(d.status)).slice(0);
+ el.innerHTML=intro+'<div class="feedback"><b>'+esc(u.name)+'</b> · 🏅 '+u.coins+' เหรียญชนะดวล · ชนะติดกัน '+u.streak+' ครั้ง '+(u.title?'<span class="tag">Undefeated</span>':'')+'</div>'+
+ '<div class="row" style="margin-top:10px"><button class="btn small" id="duelLogout">ออกจากบัญชีดวล</button></div>'+
+ (active?'<section class="quest" id="liveDuel"></section>':
+ '<form class="quest" id="challengeForm"><h3>ท้าผู้เล่น</h3><label>ชื่อบัญชีของคู่แข่ง<input id="opName" required maxlength="24" value="'+esc(duelDraft.name)+'"></label><button class="btn primary" style="margin-top:10px">ส่งคำท้า</button></form>')+
+ msg+'<h3 style="margin-top:20px">คำท้า</h3>'+(pending.length?pending.map(d=>{
+  const incoming=d.b.id===u.id;return '<div class="quest"><b>'+(incoming?'ได้รับคำท้าจาก ':'ส่งคำท้าถึง ')+esc(incoming?d.a.name:d.b.name)+'</b><div class="row" style="margin-top:8px">'+
+   (incoming?'<button class="btn primary" data-duel-action="accept" data-id="'+d.id+'">ตกลง</button><button class="btn" data-duel-action="decline" data-id="'+d.id+'">ปฏิเสธ</button>':'<button class="btn" data-duel-action="cancel" data-id="'+d.id+'">ยกเลิกคำท้า</button>')+'</div></div>'
+ }).join(""):'<p class="muted">ไม่มีคำท้ารออยู่</p>')+
+ '<h3 style="margin-top:20px">ผลดวลและการบ้าน</h3>'+(finished.length?finished.map(d=>renderDuelResult(d,u)).join(""):'<p class="muted">ยังไม่มีผลการดวล</p>')+
+ '<p class="note">เริ่มเลเวล 0 เพิ่มระดับเมื่อผลเสมอ ตอบได้หนึ่งครั้งต่อรอบ รอบละ 20 วินาที หากเสมอที่ C1 จะสุ่มข้อใหม่ต่อไป ผู้แพ้ส่งไดอารี่อย่างน้อย 200 คำให้ผู้ชนะผ่านหน้านี้</p>';
+ duelButton(el,"#duelLogout",async()=>{if(active&&!confirm("ออกจากบัญชีระหว่างดวลอาจแพ้เมื่อขาดการเชื่อมต่อเกิน 45 วินาที ต้องการออกหรือไม่?"))return;try{await duelApi("logout",{});duelUser=null;duelState=null;duelSignature="";duelMessage="";renderProfile();duelNav();renderDuel(el)}catch(e){duelMessage=e.message;showDuelMessage()}});
+ const form=el.querySelector("#challengeForm");if(form){form.querySelector("#opName").oninput=e=>duelDraft.name=e.target.value;form.onsubmit=async e=>{e.preventDefault();await duelPost("challenge",{name:duelDraft.name.trim()})}}
+ el.querySelectorAll("[data-duel-action]").forEach(b=>b.onclick=()=>duelPost("duel/"+b.dataset.id+"/"+b.dataset.duelAction,{}));
+ el.querySelectorAll("[data-homework]").forEach(f=>{const did=f.dataset.homework,area=f.querySelector("textarea");area.oninput=()=>{duelDraft.homework[did]=area.value;f.querySelector(".wordCount").textContent=englishWords(area.value)+" คำ"};f.onsubmit=async e=>{e.preventDefault();if(englishWords(area.value)<200){duelMessage="ต้องมีอย่างน้อย 200 คำภาษาอังกฤษ";showDuelMessage();return}await duelPost("duel/"+did+"/homework",{text:area.value})}});
+ if(active)renderLiveDuel(el.querySelector("#liveDuel"),active);
+}
+function englishWords(s){return (s.trim().match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)||[]).length}
+function renderDuelResult(d,u){
+ const opponent=d.a.id===u.id?d.b.name:d.a.name;
+ if(d.status!=="finished")return '<div class="history"><b>'+esc(opponent)+'</b> · '+esc(({declined:"ปฏิเสธคำท้า",cancelled:"ยกเลิก",expired:"หมดอายุ"})[d.status]||d.status)+'</div>';
+ const won=d.winner===u.id,h=d.homework;
+ return '<article class="quest"><h3>'+(won?"ชนะ":"แพ้")+' · '+esc(opponent)+'</h3><p class="muted">'+esc(d.reason)+'</p>'+
+  (h?.status==="submitted"?'<p class="good">ส่งการบ้านแล้ว · '+h.words+' คำ</p>'+(won?'<details><summary>อ่านไดอารี่จากคู่แข่ง</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(h.text)+'</p></details>':''):
+   !won?'<form data-homework="'+d.id+'"><label>ไดอารี่ภาษาอังกฤษ 200 คำขึ้นไป<textarea required maxlength="10000" rows="6" style="width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px">'+esc(duelDraft.homework[d.id]||"")+'</textarea></label><p class="muted wordCount">'+englishWords(duelDraft.homework[d.id]||"")+' คำ</p><button class="btn primary">ส่งให้ผู้ชนะ</button></form>':'<p class="muted">รอคู่แข่งส่งการบ้าน</p>')+'</article>';
+}
+function renderLiveDuel(el,d){
+ const q=d.question;el.innerHTML='<div class="eyebrow">Live round '+(d.round+1)+'</div><h3>'+esc(d.a.name)+' vs '+esc(d.b.name)+'</h3><p class="muted">ระดับ '+esc(q.level==='L0'?'Lv. 0':q.level)+'</p><div class="level" id="duelClock"></div><div class="question">'+esc(q.prompt)+'</div>'+
+  (d.answered?'<p class="good">ส่งคำตอบแล้ว รอผลรอบนี้</p>':q.options.map((s,i)=>'<button class="option" data-duel-choice="'+i+'"><span class="letter">'+String.fromCharCode(65+i)+'</span>'+esc(s)+'</button>').join(""));
+ el.querySelectorAll("[data-duel-choice]").forEach(b=>b.onclick=()=>duelPost("duel/"+d.id+"/answer",{round:d.round,choice:Number(b.dataset.duelChoice)}));updateDuelClock();
+}
+function updateDuelClock(){
+ const clock=document.getElementById("duelClock");if(!clock)return;
+ const d=duelState?.duels.find(x=>x.status==="active");if(!d)return;
+ const t=Date.now()+duelOffset,waiting=t<d.starts;
+ clock.textContent=waiting?"เริ่มใน "+Math.ceil((d.starts-t)/1000)+" วินาที":"เหลือ "+Math.max(0,Math.ceil((d.deadline-t)/1000))+" วินาที";
+ document.querySelectorAll("[data-duel-choice]").forEach(b=>b.disabled=waiting||t>=d.deadline||duelBusy);
+}
+function startDuelServices(){refreshDuel();setInterval(refreshDuel,2500);setInterval(updateDuelClock,200)}
+
+function renderProfile(){renderProfileBase();if(duelUser){const box=document.createElement("div");box.className="stat";box.innerHTML='<div class="muted">โปรไฟล์ดวล · '+esc(duelUser.name)+'</div><div>🏅 '+duelUser.coins+' เหรียญ</div><div class="muted">ชนะ '+duelUser.wins+' ครั้ง · ติดกัน '+duelUser.streak+' ครั้ง</div>'+(duelUser.title?'<span class="tag">Undefeated</span>':"");document.getElementById("profile").appendChild(box)}}
+render();if(!data.active||!player())openName();startDuelServices();
+</script>
+</body>
+</html>
